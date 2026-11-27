@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5fbf">
+<title>Jurnal Kepsek</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+  /* =====================================================================
+     GANTI tulisan TEMPEL_LINK_EXEC_DI_SINI dengan link aplikasi web
+     Apps Script Anda (berakhiran /exec), contoh:
+     https://script.google.com/macros/s/AKfycb..../exec
+     ===================================================================== */
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbzVfWJNp-ttA_EfYwBJe_UbuxCRIpcps4LXkjKG_WIv14dMkFvIkO30YU4tgMdSdh8W6A/exec';
+</script>
+<style>
+  :root { --blue: #1f5fbf; }
+  html, body { margin: 0; height: 100%; background: #f3f5f9; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: none; background: #f3f5f9; }
+  .layar { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px; text-align: center; color: #1d2433; }
+  .layar img { width: 96px; height: 96px; margin-bottom: 16px; }
+  .layar h1 { font-size: 1.2rem; margin: 0 0 8px; }
+  .layar p { margin: 0 0 16px; color: #5f6b7d; max-width: 420px; }
+  .layar input { width: 100%; max-width: 420px; font: inherit; padding: 12px; border: 1px solid #c7cfdb; border-radius: 10px; margin-bottom: 12px; }
+  .layar button { font: inherit; font-weight: 700; background: var(--blue); color: #fff; border: 0; border-radius: 10px; padding: 12px 24px; }
+  .spin { width: 36px; height: 36px; border: 4px solid #c6d8f3; border-top-color: var(--blue); border-radius: 50%; animation: s 0.9s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+  <div class="layar" id="muat"><img src="icon-192.png" alt=""><div class="spin"></div><p style="margin-top:16px">Memuat jurnal…</p></div>
+
+  <div class="layar" id="atur">
+    <img src="icon-192.png" alt="">
+    <h1>Atur Aplikasi Jurnal</h1>
+    <p>Tempel link aplikasi web Apps Script (berakhiran <b>/exec</b>).</p>
+    <input id="url" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+    <button id="simpan">Simpan</button>
+  </div>
+
+  <div class="layar" id="offline">
+    <img src="icon-192.png" alt="">
+    <h1>Tidak ada koneksi internet</h1>
+    <p>Jurnal memerlukan internet untuk menyimpan ke Google Sheet. Periksa sinyal/Wi-Fi lalu coba lagi.</p>
+    <button onclick="location.reload()">Coba lagi</button>
+  </div>
+
+  <iframe id="app" title="Jurnal Harian Kepala Sekolah" allow="camera; clipboard-write; fullscreen"></iframe>
+
+<script>
+  function tampil(id) { ['muat', 'atur', 'offline'].forEach(function (x) { document.getElementById(x).style.display = x === id ? 'flex' : 'none'; }); }
+  function ambil() { try { return localStorage.getItem('jurnal_url'); } catch (e) { return null; } }
+  function linkValid(u) { return /^https:\/\/script\.google\.com\/.+\/exec/.test(u || ''); }
+
+  var url = linkValid(APP_URL) ? APP_URL : ambil();
+  var minta = /[?&]atur=1/.test(location.search);
+
+  document.getElementById('simpan').onclick = function () {
+    var u = document.getElementById('url').value.trim();
+    if (!linkValid(u)) { alert('Link belum benar. Harus diawali https://script.google.com/ dan berakhiran /exec'); return; }
+    try { localStorage.setItem('jurnal_url', u); } catch (e) { }
+    location.href = location.pathname;
+  };
+
+  if (!navigator.onLine) {
+    tampil('offline');
+  } else if (!linkValid(url) || minta) {
+    document.getElementById('url').value = url || '';
+    tampil('atur');
+  } else {
+    tampil('muat');
+    var f = document.getElementById('app');
+    f.onload = function () { tampil(null); f.style.display = 'block'; };
+    f.src = url;
+  }
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
